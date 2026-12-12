@@ -1,0 +1,23 @@
+# Secrets
+.env
+
+# Virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Tool cache
+.ruff_cache/
+.mypy_cache/
+
+# Build output
+dist/
+build/
+*.egg-info/
+
+# Agent task and solution files
+cache/
+
+subject.md
