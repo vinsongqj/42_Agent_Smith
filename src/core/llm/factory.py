@@ -34,8 +34,10 @@ def find_entry(provider: ProviderConfig, model_name: str) -> ModelEntry:
 
 
 def init_client(
-    provider: ProviderConfig, entry: ModelEntry, max_attempts: int,
-    timeout: float
+    provider: ProviderConfig,
+    entry: ModelEntry,
+    max_attempts: int,
+    timeout: float,
 ) -> OpenAIClient:
     return OpenAIClient(
         api_url=provider.api_url,
@@ -45,7 +47,8 @@ def init_client(
         params=entry.params,
         timeout=timeout,
         requests_per_minute=(
-            entry.requests_per_minute or provider.requests_per_minute)
+            entry.requests_per_minute or provider.requests_per_minute
+        ),
     )
 
 
@@ -54,7 +57,7 @@ def init_model(
     model_name: str,
     config: ModelConfig,
     benchmark: str | None = None,
-    timeout: float = 60.0
+    timeout: float = 60.0,
 ) -> LLMClient:
     provider = find_provider(config, api_url)
     entry = find_entry(provider, model_name)
@@ -69,9 +72,7 @@ def init_model(
         ref_provider = find_provider_by_name(config, ref.provider)
         ref_entry = find_entry(ref_provider, ref.model)
         try:
-            fallbacks.append(
-                init_client(ref_provider, ref_entry, 2, timeout)
-            )
+            fallbacks.append(init_client(ref_provider, ref_entry, 2, timeout))
         except ValueError:
             continue
 

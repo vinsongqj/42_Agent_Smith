@@ -38,14 +38,17 @@ class LLMClient(ABC):
 
     @abstractmethod
     def generate(
-        self, messages: List[Message], stop: List[str] | None = None,
-        max_tokens: int | None = None
+        self,
+        messages: List[Message],
+        stop: List[str] | None = None,
+        max_tokens: int | None = None,
     ) -> LLMResponse:
         """Send the messages and return the response with metrics"""
 
     def with_fallbacks(
-        self, fallbacks: List["LLMClient"],
-        exceptions_to_handle: Tuple[type[Exception], ...] = (LLMError,)
+        self,
+        fallbacks: List["LLMClient"],
+        exceptions_to_handle: Tuple[type[Exception], ...] = (LLMError,),
     ) -> "FallbackClient":
         return FallbackClient([self, *fallbacks], exceptions_to_handle)
 
@@ -61,7 +64,7 @@ class OpenAIClient(LLMClient):
         temperature: float = 0.0,
         params: Dict[str, Any] | None = None,
         timeout: float = 60.0,
-        requests_per_minute: float | None = None
+        requests_per_minute: float | None = None,
     ) -> None:
         if not api_keys:
             raise ValueError("Must have at least one API key")
@@ -72,10 +75,9 @@ class OpenAIClient(LLMClient):
         self.temperature = temperature
         self.params = params or {}
         self._clients = [
-            OpenAI(base_url=api_url,
-                   api_key=key,
-                   max_retries=0,
-                   timeout=timeout)
+            OpenAI(
+                base_url=api_url, api_key=key, max_retries=0, timeout=timeout
+            )
             for key in api_keys
         ]
         self._last_request = [0.0] * len(self._clients)
@@ -99,8 +101,7 @@ class OpenAIClient(LLMClient):
 
     def _throttle(self) -> None:
         self._key_index = min(
-            range(len(self._clients)),
-            key=lambda i: self._last_request[i]
+            range(len(self._clients)), key=lambda i: self._last_request[i]
         )
         elapsed = time.monotonic() - self._last_request[self._key_index]
         if elapsed < self._min_interval:
@@ -108,8 +109,10 @@ class OpenAIClient(LLMClient):
         self._last_request[self._key_index] = time.monotonic()
 
     def generate(
-        self, messages: List[Message], stop: List[str] | None = None,
-        max_tokens: int | None = None
+        self,
+        messages: List[Message],
+        stop: List[str] | None = None,
+        max_tokens: int | None = None,
     ) -> LLMResponse:
         start = time.perf_counter()
         last_error: Exception | None = None
@@ -121,16 +124,18 @@ class OpenAIClient(LLMClient):
                     model=self.model_name,
                     messages=cast(
                         List[ChatCompletionMessageParam],
-                        [m.to_dict() for m in messages]),
+                        [m.to_dict() for m in messages],
+                    ),
                     stop=stop,
                     max_tokens=max_tokens or self.max_output_tokens,
                     temperature=self.temperature,
-                    extra_body=self.params
+                    extra_body=self.params,
                 )
             except openai.RateLimitError as e:
                 logger.warning(
                     "%s: rate limit on key %d",
-                    self.model_name, self._key_index
+                    self.model_name,
+                    self._key_index,
                 )
                 last_error = e
                 self._rotate_key()
@@ -138,8 +143,7 @@ class OpenAIClient(LLMClient):
                 continue
             except openai.AuthenticationError as e:
                 logger.warning(
-                    "%s: bad key %d removed",
-                    self.model_name, self._key_index
+                    "%s: bad key %d removed", self.model_name, self._key_index
                 )
                 last_error = e
                 self._remove_key()
@@ -148,8 +152,11 @@ class OpenAIClient(LLMClient):
                         f"{self.model_name}: all keys are bad", attempt + 1
                     )
                 continue
-            except (openai.APIConnectionError, openai.APITimeoutError,
-                    openai.InternalServerError) as e:
+            except (
+                openai.APIConnectionError,
+                openai.APITimeoutError,
+                openai.InternalServerError,
+            ) as e:
                 logger.warning("%s: %s", self.model_name, e)
                 last_error = e
                 self._wait(attempt)
@@ -178,11 +185,11 @@ class OpenAIClient(LLMClient):
                 output_tokens=output_tokens,
                 request_time_ms=elapsed_ms,
                 retries=attempt,
-                finish_reason=choice.finish_reason or ""
+                finish_reason=choice.finish_reason or "",
             )
         raise LLMError(
             f"{self.max_attempts} attempts failed: {last_error}",
-            attempts=self.max_attempts
+            attempts=self.max_attempts,
         )
 
 
@@ -190,7 +197,7 @@ class FallbackClient(LLMClient):
     def __init__(
         self,
         clients: List[LLMClient],
-        exceptions_to_handle: Tuple[type[Exception], ...] = (LLMError,)
+        exceptions_to_handle: Tuple[type[Exception], ...] = (LLMError,),
     ) -> None:
         if not clients:
             raise ValueError("Must have at least one client")
@@ -200,8 +207,10 @@ class FallbackClient(LLMClient):
         self.model_name = clients[0].model_name
 
     def generate(
-        self, messages: List[Message], stop: List[str] | None = None,
-        max_tokens: int | None = None
+        self,
+        messages: List[Message],
+        stop: List[str] | None = None,
+        max_tokens: int | None = None,
     ) -> LLMResponse:
         start = time.perf_counter()
         failed_attempts = 0

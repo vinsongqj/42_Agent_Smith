@@ -3,16 +3,14 @@ from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict, model_validator
 
 
-CONFIG_PATH = (
-    Path(__file__).resolve().parents[3] / "configs" / "models.json"
-)
+CONFIG_PATH = Path(__file__).resolve().parents[3] / "configs" / "models.json"
 
 
 class ModelEntry(BaseModel):
     id: str
     params: Dict[str, Any] = Field(
         default_factory=dict,
-        description="Extra request parameters, e.g. reasoning_effort"
+        description="Extra request parameters, e.g. reasoning_effort",
     )
     requests_per_minute: float | None = None
 
