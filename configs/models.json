@@ -1,0 +1,58 @@
+{
+    "providers": [
+        {
+            "name": "google",
+            "api_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+            "keys_env": "GEMINI_API_KEY",
+            "models": [
+                {
+                    "id": "gemini-3.8-flash",
+                    "params": {"reasoning_effort": "low"},
+                    "requests_per_minute": 5
+                }
+            ]
+        },
+        {
+            "name": "nvidia",
+            "api_url": "https://integrate.api.nvidia.com/v1",
+            "keys_env": "NVIDIA_API_KEY",
+            "requests_per_minute": 40,
+            "models": [
+                {"id": "deepseek-ai/deepseek-v4-flash"},
+                {"id": "nvidia/nemotron-3-ultra-550b-a55b"}
+            ]
+        },
+        {
+            "name": "openrouter",
+            "api_url": "https://openrouter.ai/api/v1",
+            "keys_env": "OPENROUTER_API_KEY",
+            "requests_per_minute": 20,
+            "models": [
+                {"id": "cohere/north-mini-code:free"},
+                {"id": "qwen/qwen3.8-27b:free"},
+                {"id": "nvidia/nemotron-3-ultra-550b-a55b:free"}
+            ]
+        },
+        {
+            "name": "groq",
+            "api_url": "https://api.groq.com/openai/v1",
+            "keys_env": "GROQ_API_KEY",
+            "requests_per_minute": 30,
+            "models": [
+                {"id": "qwen/qwen3.8-27b", "params": {"reasoning_effort": "none"}},
+                {"id": "openai/gpt-oss-120b", "params": {"reasoning_effort": "low"}}
+            ]
+        }
+    ],
+    "fallbacks": {
+        "mbpp": [
+            {"provider": "groq", "model": "qwen/qwen3.8-27b"},
+            {"provider": "google", "model": "gemini-3.8-flash"}
+        ],
+        "swebench": [
+            {"provider": "google", "model": "gemini-3.8-flash"},
+            {"provider": "nvidia", "model": "deepseek-ai/deepseek-v4-flash"},
+            {"provider": "nvidia", "model": "nvidia/nemotron-3-ultra-550b-a55b"}
+        ]
+    }
+}
