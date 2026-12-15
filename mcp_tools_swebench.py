@@ -24,6 +24,8 @@ mcp = MCPServer("SWE-Bench Tools")
 def _exec(command: str, workdir: str = TESTBED, stdin: str | None = None,
           timeout: int = COMMAND_TIMEOUT) -> Tuple[int, str, str]:
     if CONTAINER:
+        command = ("source /opt/miniconda3/bin/activate testbed "
+                   f"2>/dev/null; {command}")
         args = ["docker", "exec", "-i", "-w", workdir, CONTAINER,
                 "bash", "-c", command]
         cwd = None
