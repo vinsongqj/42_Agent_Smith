@@ -36,6 +36,26 @@ def run_tests(code: str, test_list: List[str]) -> str:
     return json.dumps({"success": result.returncode == 0, "output": output})
 
 
+@mcp.resource("mbpp://rules")
+def rules() -> str:
+    """
+    How the MBPP tests are run.
+    """
+    return (f"run_tests runs the code, then each assert, in a new "
+            f"Python process. Timeout: {TIMEOUT_SECONDS} s.")
+
+
+@mcp.prompt()
+def solve_task(task: str) -> str:
+    """
+    A step-by-step plan to solve an MBPP task.
+    """
+    return (f"Solve this task:\n\n{task}\n\n"
+            "1. Write the function.\n"
+            "2. Check it with run_tests(code, test_list).\n"
+            "3. When all tests pass, call final_answer(code).")
+
+
 if __name__ == "__main__":
     if len(sys.argv) == 3 and sys.argv[1] == "http":
         mcp.run("streamable-http", port=int(sys.argv[2]))
